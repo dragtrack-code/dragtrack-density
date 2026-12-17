@@ -6,12 +6,11 @@ products, and a small Python package (`dragtrack`) to use them.
 ```python
 from dragtrack import DragTrackDensity, load_sats
 
-BASE = 'https://huggingface.co/datasets/djgersh/dragtrack-density-data/resolve/main/latest'
-m = DragTrackDensity.from_url(f'{BASE}/rho_realtime.json', f'{BASE}/rho_full.json',
-                              rho_forecast_url=f'{BASE}/rho_forecast.json')
+m = DragTrackDensity.from_files('rho_realtime.json', 'rho_full.json',
+                                rho_forecast='rho_forecast.json')
 rho = m.rho('2026-09-13T12:00:00Z', lat_deg=45, lon_deg=0, alt_km=450)   # kg/m^3
 
-sats = load_sats(f'{BASE}/leo_sats.json')
+sats = load_sats('leo_sats.json')
 bc = sats[25544]['bc_inv_m2_per_kg']       # ISS, daily Cd·A/m (m^2/kg)
 ```
 
@@ -22,24 +21,24 @@ SWPC/NCEI, NASA SPDF (OMNI2) and GFZ Potsdam.
 
 ## Install
 
+From a checkout of this repository:
+
 ```bash
-pip install https://huggingface.co/datasets/djgersh/dragtrack-density-data/resolve/main/latest/dragtrack-1.0.0-py3-none-any.whl
+pip install .
 ```
 
 Python >= 3.10, numpy >= 1.21.  Not on PyPI.  For the plots (below), add the `plots` extra, which installs plotly
 and kaleido:
 
 ```bash
-pip install "dragtrack[plots] @ https://huggingface.co/datasets/djgersh/dragtrack-density-data/resolve/main/latest/dragtrack-1.0.0-py3-none-any.whl"
+pip install ".[plots]"
 ```
 
 ## The data products
 
-Four JSON files and a Parquet history in `latest/` on the
-[Hugging Face dataset](https://huggingface.co/datasets/djgersh/dragtrack-density-data),
+Four JSON files and a Parquet history, written by the DragTrack solver and
 regenerated together after each solver update.  The JSON files share one
-`meta.run_id`; earlier versions of them are kept in dated directories,
-listed in `manifest.json`.  The history is in `latest/` only.
+`meta.run_id`.
 
 | File | Contents |
 |---|---|
@@ -162,7 +161,7 @@ import json
 import pandas as pd
 import pyarrow.parquet as pq
 
-f = 'leo_sats_history_2024.parquet'          # downloaded from latest/leo_sats_history/
+f = 'leo_sats_history_2024.parquet'
 df = pd.read_parquet(f)
 iss = df[df.norad_id == 25544].sort_values('date')
 meta = json.loads(pq.read_schema(f).metadata[b'dragtrack_meta'])   # units, selection, schema_version
